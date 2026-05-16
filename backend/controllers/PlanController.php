@@ -155,10 +155,12 @@ class PlanController extends Controller
             ];
         }
 
-        PlanPrice::deleteAll();
+        Yii::$app->db->transaction(function () use ($model, $data) {
+            PlanPrice::deleteAll(['plan_id' => $model->plan_id]);
 
-        Yii::$app->db->createCommand()->batchInsert('plan_price',
-            ['plan_id', 'currency', 'price', "created_at", "updated_at"], $data)->execute();
+            Yii::$app->db->createCommand()->batchInsert('plan_price',
+                ['plan_id', 'currency', 'price', "created_at", "updated_at"], $data)->execute();
+        });
 
         return $this->redirect(['view', 'id' => $model->plan_id]);
     }
